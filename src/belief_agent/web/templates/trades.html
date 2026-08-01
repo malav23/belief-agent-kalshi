@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% set active = "trades" %}
+{% block title %}Belief Agent — Trades{% endblock %}
+
+{% block content %}
+<h1>Trades</h1>
+<p class="sub">
+  Every fill crosses the spread at the ask and pays a fee. Filling at mid or dropping
+  the fee are the two classic ways to fake a profitable backtest, so neither is done here.
+</p>
+
+<div class="tiles" style="margin-bottom:18px">
+  <div class="card tile">
+    <div class="label">Realized P&amp;L</div>
+    <div class="value">{{ pnl|cents }}</div>
+    <div class="note">net of fees</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Fees paid</div>
+    <div class="value">{{ fees|cents }}</div>
+    <div class="note">entry fees, all trades</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Trades</div>
+    <div class="value">{{ rows|length }}</div>
+    <div class="note">simulated fills</div>
+  </div>
+</div>
+
+<div class="card scroll">
+  {% if rows %}
+  <table>
+    <thead><tr>
+      <th>Opened</th><th>Market</th><th>Side</th>
+      <th class="num">Contracts</th><th class="num">Entry</th><th class="num">Fee</th>
+      <th class="num">Belief</th><th class="num">Market</th>
+      <th>Outcome</th><th class="num">P&amp;L</th>
+    </tr></thead>
+    <tbody>
+      {% for t in rows %}
+      <tr>
+        <td class="muted">{{ t.opened_at[:16] }}</td>
+        <td><a href="/markets/{{ t.ticker }}">{{ (t.title or t.ticker)[:52] }}</a></td>
+        <td><span class="pill {{ t.side }}">{{ t.side }}</span></td>
+        <td class="num">{{ t.contracts }}</td>
+        <td class="num">{{ t.entry_price_cents }}c</td>
+        <td class="num">{{ t.fee_cents }}c</td>
+        <td class="num" style="color:var(--series-1)">{{ t.belief|pct }}</td>
+        <td class="num" style="color:var(--series-2)">{{ t.market_probability|pct }}</td>
+        <td>
+          {% if t.settled_yes is none %}<span class="pill">open</span>
+          {% else %}<span class="pill">settled {{ "yes" if t.settled_yes else "no" }}</span>{% endif %}
+        </td>
+        <td class="num">
+          {% if t.realized_pnl_cents is not none %}
+            <span class="pill {{ 'win' if t.realized_pnl_cents >= 0 else 'loss' }}">
+              {{ t.realized_pnl_cents|cents }}</span>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">
+    No trades yet. The gate requires both a real edge and ensemble agreement — a cycle
+    that opens nothing because the framings disagreed is the system working, not failing.
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

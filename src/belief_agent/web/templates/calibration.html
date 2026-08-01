@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% import "_chart.html" as ch %}
+{% set active = "calibration" %}
+{% block title %}Belief Agent — Calibration{% endblock %}
+
+{% block content %}
+<h1>Calibration &amp; skill</h1>
+<p class="sub">Whether the agent's probabilities mean what they say — and whether they beat the market.</p>
+
+<div class="verdict {{ 'good' if card.beats_market else ('bad' if card.beats_market is false else 'none') }}">
+  <strong>{{ card.verdict() }}</strong>
+</div>
+
+<div class="tiles">
+  <div class="card tile">
+    <div class="label">Brier (agent)</div>
+    <div class="value" style="color:var(--series-1)">{{ "%.4f"|format(card.brier) if card.brier is not none else "—" }}</div>
+    <div class="note">lower is better</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Brier (market)</div>
+    <div class="value" style="color:var(--series-2)">{{ "%.4f"|format(card.market_brier) if card.market_brier is not none else "—" }}</div>
+    <div class="note">the baseline to beat</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Skill</div>
+    <div class="value">{{ "%+.4f"|format(card.brier_skill) if card.brier_skill is not none else "—" }}</div>
+    <div class="note">agent − market; negative is good</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Log loss</div>
+    <div class="value">{{ "%.4f"|format(card.log_loss) if card.log_loss is not none else "—" }}</div>
+    <div class="note">market {{ "%.4f"|format(card.market_log_loss) if card.market_log_loss is not none else "—" }}</div>
+  </div>
+</div>
+
+<h2>Calibration curve</h2>
+<div class="card">
+  <div class="legend">
+    <span><i class="swatch" style="background:var(--series-1)"></i> Observed frequency</span>
+    <span><i class="swatch" style="background:var(--text-muted);border-radius:1px;height:2px;width:14px"></i> Perfect calibration</span>
+  </div>
+  {{ ch.render(chart, "No settled forecasts yet — calibration needs resolved markets, which takes time.") }}
+  <p class="sub" style="margin:10px 0 0">
+    Points above the diagonal mean the agent under-forecast; below means it was
+    overconfident. Empty deciles are omitted rather than drawn at zero, which would
+    look like severe miscalibration where there is simply no data.
+  </p>
+</div>
+
+<h2>By decile</h2>
+<div class="card scroll">
+  {% if bins %}
+  <table>
+    <thead><tr><th>Bucket</th><th class="num">n</th><th class="num">Mean predicted</th><th class="num">Observed</th><th class="num">Gap</th></tr></thead>
+    <tbody>
+      {% for b in bins %}
+      <tr>
+        <td>{{ (b.bin_low * 100)|round|int }}–{{ (b.bin_high * 100)|round|int }}%</td>
+        <td class="num">{{ b.n }}</td>
+        <td class="num">{{ b.predicted|pct }}</td>
+        <td class="num">{{ b.observed|pct }}</td>
+        <td class="num">{{ "%+.1f"|format((b.observed - b.predicted) * 100) }}pp</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Nothing settled yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

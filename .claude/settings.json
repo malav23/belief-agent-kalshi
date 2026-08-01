@@ -1,0 +1,46 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync)",
+      "Bash(uv run:*)",
+      "Bash(uv add:*)",
+      "Bash(uv lock)",
+      "Bash(pip install -e .)",
+      "Bash(pip install -e \".[dev]\")",
+      "Bash(python -m pytest:*)",
+      "Bash(pytest:*)",
+      "Bash(ruff check:*)",
+      "Bash(ruff format:*)",
+      "Bash(belief-agent:*)",
+      "Bash(python -m belief_agent:*)",
+      "Bash(sqlite3 data/belief.db \".schema\":*)",
+      "Bash(sqlite3 data/belief.db \".tables\":*)",
+      "Bash(sqlite3 data/belief.db \"SELECT:*\")",
+      "Bash(ls:*)",
+      "Bash(tree:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(rg:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(curl -s https://external-api.kalshi.com/trade-api/v2/*)",
+      "WebFetch(domain:docs.kalshi.com)",
+      "WebFetch(domain:platform.claude.com)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(sqlite3 data/belief.db \"DROP:*\")",
+      "Bash(sqlite3 data/belief.db \"DELETE:*\")",
+      "Bash(sqlite3 data/belief.db \"UPDATE:*\")",
+      "Read(.env)",
+      "Read(**/.env)"
+    ]
+  },
+  "env": {
+    "BELIEF_AGENT_MODE": "fixtures"
+  }
+}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set active = "markets" %}
+{% block title %}Belief Agent — Markets{% endblock %}
+
+{% block content %}
+<h1>Markets</h1>
+<p class="sub">Latest belief against the market's implied probability, sorted by absolute edge.</p>
+
+<div class="legend">
+  <span><i class="swatch" style="background:var(--series-1)"></i> Agent belief</span>
+  <span><i class="swatch" style="background:var(--series-2)"></i> Market implied</span>
+</div>
+
+<div class="card scroll">
+  {% if rows %}
+  <table>
+    <thead><tr>
+      <th>Market</th><th>Category</th>
+      <th class="num">Belief</th><th class="num">Market</th>
+      <th class="num">Edge</th><th class="num">Spread</th>
+      <th>Gate decision</th>
+    </tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>
+          <a href="/markets/{{ r.ticker }}">{{ (r.title or r.ticker)[:78] }}</a><br>
+          <code>{{ r.ticker }}</code>
+        </td>
+        <td class="muted">{{ r.category or "—" }}</td>
+        <td class="num" style="color:var(--series-1)">
+          {{ r.belief|pct if r.belief is not none else "—" }}
+        </td>
+        <td class="num" style="color:var(--series-2)">
+          {{ r.market_probability|pct if r.market_probability is not none else "—" }}
+        </td>
+        <td class="num">
+          {% if r.edge is not none %}{{ "%+.1f"|format(r.edge * 100) }}pp{% else %}—{% endif %}
+        </td>
+        <td class="num">
+          {{ r.spread|pct(0) if r.spread is not none else "—" }}
+        </td>
+        <td>
+          {% if r.traded %}<span class="pill win">traded</span>{% endif %}
+          <span class="reason">{{ r.gate_reason or "not yet forecast" }}</span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No markets synced. Run <code>belief-agent sync</code>.</p>
+  {% endif %}
+</div>
+
+<p class="sub" style="margin-top:14px">
+  A blank belief means the market had no matched news — forecasting it anyway would be
+  prior knowledge dressed up as analysis, so it is skipped.
+</p>
+{% endblock %}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Belief Agent{% endblock %}</title>
+{# Charts are server-rendered SVG: no CDN, no bundler, works offline. #}
+<style>
+/* Palette: dataviz reference instance. Categorical slots 1 (blue) and 2 (orange),
+   validated in both modes — all six checks pass. */
+:root {
+  color-scheme: light;
+  --surface-1: #fcfcfb;
+  --plane: #f9f9f7;
+  --border: #e2e1dc;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #7a7975;
+  --series-1: #2a78d6;   /* the agent's belief */
+  --series-2: #eb6834;   /* the market price */
+  --good: #0ca30c;
+  --critical: #d03b3b;
+  --grid: #ecebe7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface-1: #1a1a19;
+    --plane: #0d0d0d;
+    --border: #35342f;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #8e8d85;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --grid: #2a2a27;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-1: #1a1a19;
+  --plane: #0d0d0d;
+  --border: #35342f;
+  --text-primary: #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted: #8e8d85;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --grid: #2a2a27;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--text-primary);
+  font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--series-1); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-1);
+  padding: 0 20px;
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+}
+header .brand { font-weight: 650; letter-spacing: -0.01em; padding: 14px 0; }
+header nav { display: flex; gap: 18px; flex-wrap: wrap; }
+header nav a { color: var(--text-secondary); padding: 14px 0; font-size: 14px; }
+header nav a.active { color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--series-1); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 21px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 28px 0 10px; color: var(--text-secondary); font-weight: 600; }
+.sub { color: var(--text-muted); font-size: 13.5px; margin: 0 0 20px; }
+
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tile .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.tile .value { font-size: 25px; font-weight: 620; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.tile .note { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+.verdict { padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); margin: 18px 0; background: var(--surface-1); }
+.verdict.good { border-left: 3px solid var(--good); }
+.verdict.bad { border-left: 3px solid var(--critical); }
+.verdict.none { border-left: 3px solid var(--text-muted); }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr:hover { background: var(--plane); }
+
+.pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
+.pill.yes { border-color: var(--series-1); color: var(--series-1); }
+.pill.no  { border-color: var(--series-2); color: var(--series-2); }
+.pill.win { border-color: var(--good); color: var(--good); }
+.pill.loss { border-color: var(--critical); color: var(--critical); }
+
+.legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+.empty { color: var(--text-muted); font-size: 13.5px; padding: 20px 0; }
+
+/* Chart marks. Thin lines (2px), recessive grid, markers >= 8px. */
+svg.chart { width: 100%; height: auto; display: block; }
+svg.chart .grid { stroke: var(--grid); stroke-width: 1; }
+svg.chart .axis { stroke: var(--border); stroke-width: 1; }
+svg.chart .tick { fill: var(--text-muted); font-size: 10px; }
+svg.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg.chart .line-1 { stroke: var(--series-1); }
+svg.chart .line-2 { stroke: var(--series-2); }
+svg.chart .dot { r: 4.5; stroke: var(--surface-1); stroke-width: 2; }
+svg.chart .dot-1 { fill: var(--series-1); }
+svg.chart .dot-2 { fill: var(--series-2); }
+svg.chart .ref { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 4 4; }
+svg.chart .area-1 { fill: var(--series-1); opacity: .08; }
+svg.chart .hit { fill: transparent; }
+svg.chart .hit:hover + .dot, svg.chart .dot:hover { r: 6; }
+code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-secondary); }
+.muted { color: var(--text-muted); }
+.reason { font-size: 12.5px; color: var(--text-secondary); }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header>
+  <div class="brand">Belief&nbsp;Agent</div>
+  <nav>
+    <a href="/" class="{{ 'active' if active == 'overview' }}">Overview</a>
+    <a href="/markets" class="{{ 'active' if active == 'markets' }}">Markets</a>
+    <a href="/trades" class="{{ 'active' if active == 'trades' }}">Trades</a>
+    <a href="/calibration" class="{{ 'active' if active == 'calibration' }}">Calibration</a>
+    <a href="/news" class="{{ 'active' if active == 'news' }}">News</a>
+  </nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

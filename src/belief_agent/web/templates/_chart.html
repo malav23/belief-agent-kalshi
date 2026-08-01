@@ -1,0 +1,43 @@
+{# Renders a Chart from web/charts.py. Marks follow the dataviz specs: 2px lines,
+   recessive grid, >=8px markers, native <title> tooltips on every point. #}
+{% macro render(chart, empty_message="No data yet.") %}
+{% if chart.empty %}
+  <p class="empty">{{ empty_message }}</p>
+{% else %}
+<svg class="chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}"
+     role="img" preserveAspectRatio="xMidYMid meet">
+  {% for y, label in chart.y_ticks %}
+    <line class="grid" x1="{{ chart.plot_left }}" y1="{{ '%.1f'|format(y) }}"
+          x2="{{ chart.plot_right }}" y2="{{ '%.1f'|format(y) }}"/>
+    <text class="tick" x="{{ chart.plot_left - 6 }}" y="{{ '%.1f'|format(y + 3) }}"
+          text-anchor="end">{{ label }}</text>
+  {% endfor %}
+
+  <line class="axis" x1="{{ chart.plot_left }}" y1="{{ chart.plot_top }}"
+        x2="{{ chart.plot_left }}" y2="{{ chart.plot_bottom }}"/>
+  <line class="axis" x1="{{ chart.plot_left }}" y1="{{ chart.plot_bottom }}"
+        x2="{{ chart.plot_right }}" y2="{{ chart.plot_bottom }}"/>
+
+  {% if chart.reference %}
+    <path class="ref" d="{{ chart.reference }}"/>
+  {% endif %}
+
+  {% for x, label in chart.x_ticks %}
+    <text class="tick" x="{{ '%.1f'|format(x) }}" y="{{ chart.height - 8 }}"
+          text-anchor="middle">{{ label }}</text>
+  {% endfor %}
+
+  {% for s in chart.series %}
+    {% if s.path %}<path class="line line-{{ s.slot }}" d="{{ s.path }}"/>{% endif %}
+    {% for p in s.points %}
+      {# Only mark points when they're sparse enough to read; a dot on every
+         point in a long run is noise, not information. #}
+      {% if s.points|length <= 40 %}
+      <circle class="dot dot-{{ s.slot }}" cx="{{ '%.1f'|format(p.x) }}"
+              cy="{{ '%.1f'|format(p.y) }}"><title>{{ p.label }}</title></circle>
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+</svg>
+{% endif %}
+{% endmacro %}

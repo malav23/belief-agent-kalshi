@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% set active = "news" %}
+{% block title %}Belief Agent — News{% endblock %}
+
+{% block content %}
+<h1>News</h1>
+<p class="sub">What was ingested, and which markets it matched. A source at zero is a dead feed.</p>
+
+<h2>Sources</h2>
+<div class="card scroll">
+  {% if sources %}
+  <table>
+    <thead><tr><th>Source</th><th class="num">Articles</th><th>Last fetched</th></tr></thead>
+    <tbody>
+      {% for s in sources %}
+      <tr>
+        <td>{{ s.source }}</td>
+        <td class="num">{{ s.n }}</td>
+        <td class="muted">{{ (s.last_seen or "")[:16] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No articles ingested. Run <code>belief-agent ingest</code>.</p>
+  {% endif %}
+</div>
+
+<h2>Recent articles</h2>
+<div class="card scroll">
+  {% if rows %}
+  <table>
+    <thead><tr><th>Article</th><th>Source</th><th>Published</th><th class="num">Matched</th></tr></thead>
+    <tbody>
+      {% for a in rows %}
+      <tr>
+        <td><a href="{{ a.url }}" rel="noopener">{{ a.title[:92] }}</a></td>
+        <td class="muted">{{ a.source }}</td>
+        <td class="muted">{{ (a.published_at or a.fetched_at or "")[:10] }}</td>
+        <td class="num">
+          {% if a.matches %}{{ a.kept or 0 }} kept / {{ a.matches }}{% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Nothing ingested yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

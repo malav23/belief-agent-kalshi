@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% import "_chart.html" as ch %}
+{% set active = "markets" %}
+{% block title %}{{ market.ticker }} — Belief Agent{% endblock %}
+
+{% block content %}
+<h1>{{ market.title }}</h1>
+<p class="sub">
+  <code>{{ market.ticker }}</code> · {{ market.category or "uncategorised" }} ·
+  {{ market.status }}{% if market.close_time %} · closes {{ market.close_time[:10] }}{% endif %}
+</p>
+
+<div class="card" style="margin-bottom:18px">
+  <div class="label" style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em">Resolution criteria</div>
+  <p style="margin:6px 0 0">{{ market.resolution_criteria or "(not published by Kalshi)" }}</p>
+</div>
+
+{% if forecast %}
+<div class="tiles">
+  <div class="card tile">
+    <div class="label">Belief</div>
+    <div class="value" style="color:var(--series-1)">{{ forecast.belief|pct }}</div>
+    <div class="note">median of the framings</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Market implied</div>
+    <div class="value" style="color:var(--series-2)">
+      {{ forecast.market_probability|pct if forecast.market_probability is not none else "—" }}
+    </div>
+    <div class="note">at forecast time</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Edge</div>
+    <div class="value">{% if forecast.edge is not none %}{{ "%+.1f"|format(forecast.edge * 100) }}pp{% else %}—{% endif %}</div>
+    <div class="note">belief − market</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Disagreement</div>
+    <div class="value">{{ forecast.spread|pct(0) }}</div>
+    <div class="note">max − min across framings</div>
+  </div>
+</div>
+
+<h2>Belief vs market price</h2>
+<div class="card">
+  <div class="legend">
+    <span><i class="swatch" style="background:var(--series-1)"></i> Agent belief</span>
+    <span><i class="swatch" style="background:var(--series-2)"></i> Market mid</span>
+  </div>
+  {{ ch.render(history_chart, "Only one observation so far — a trend needs at least two cycles.") }}
+</div>
+
+<h2>Gate decision</h2>
+<div class="card">
+  {% if forecast.traded %}<span class="pill win">traded</span>{% else %}<span class="pill">no trade</span>{% endif %}
+  <span class="reason">{{ forecast.gate_reason or "—" }}</span>
+</div>
+{% else %}
+<p class="empty">No forecast yet for this market.</p>
+{% endif %}
+
+<h2>The framings</h2>
+{% if runs %}
+  {% for r in runs %}
+  <div class="card" style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <strong>{{ r.framing }}</strong>
+      <span>
+        {% if r.error %}
+          <span class="pill loss">failed</span> <span class="reason">{{ r.error }}</span>
+        {% else %}
+          <span class="num" style="font-size:17px;font-weight:620">{{ (r.probability)|pct }}</span>
+        {% endif %}
+      </span>
+    </div>
+    <div class="sub" style="margin:2px 0 8px">
+      <code>v{{ r.prompt_version }} · {{ r.model }} · effort {{ r.effort or "—" }}</code>
+    </div>
+    {% if not r.error %}
+      <p style="margin:0 0 8px">{{ r.reasoning }}</p>
+      {% if r.evidence %}
+        <div class="sub" style="margin-bottom:4px">Key evidence</div>
+        <ul style="margin:0 0 8px;padding-left:18px">
+          {% for e in r.evidence %}<li class="reason">{{ e }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      {% if r.biggest_uncertainty %}
+        <div class="reason"><strong>Biggest uncertainty:</strong> {{ r.biggest_uncertainty }}</div>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="empty">No framing runs recorded.</p>
+{% endif %}
+
+<h2>Matched articles</h2>
+<div class="card scroll">
+  {% if articles %}
+  <table>
+    <thead><tr><th>Article</th><th>Source</th><th class="num">BM25</th><th>Gate</th></tr></thead>
+    <tbody>
+      {% for a in articles %}
+      <tr>
+        <td><a href="{{ a.url }}" rel="noopener">{{ a.title[:88] }}</a>
+          {% if a.gate_reason %}<br><span class="reason">{{ a.gate_reason }}</span>{% endif %}
+        </td>
+        <td class="muted">{{ a.source }}</td>
+        <td class="num">{{ "%.2f"|format(a.score) }}</td>
+        <td>{% if a.gate_verdict %}<span class="pill win">kept</span>{% else %}<span class="pill">rejected</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No candidate articles. Either BM25 retrieved nothing (vocabulary mismatch) or none were ingested yet.</p>
+  {% endif %}
+</div>
+
+{% if trades %}
+<h2>Trades</h2>
+<div class="card scroll">
+  <table>
+    <thead><tr><th>Opened</th><th>Side</th><th class="num">Contracts</th>
+      <th class="num">Entry</th><th class="num">Fee</th><th class="num">Belief</th><th class="num">Market</th></tr></thead>
+    <tbody>
+      {% for t in trades %}
+      <tr>
+        <td class="muted">{{ t.opened_at[:16] }}</td>
+        <td><span class="pill {{ t.side }}">{{ t.side }}</span></td>
+        <td class="num">{{ t.contracts }}</td>
+        <td class="num">{{ t.entry_price_cents }}c</td>
+        <td class="num">{{ t.fee_cents }}c</td>
+        <td class="num">{{ t.belief|pct }}</td>
+        <td class="num">{{ t.market_probability|pct }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,250 @@
+{
+  "series": [
+    {
+      "ticker": "KXRTX5090Q",
+      "title": "RTX5090 Quarterly Directional Price",
+      "category": "Science and Technology",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXBCHMAXY",
+      "title": "BCH max",
+      "category": "Crypto",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXCOBALTW",
+      "title": "Cobalt Weekly",
+      "category": "Commodities",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXCOMPANYACTIONSNAP",
+      "title": "SNAP Company Action",
+      "category": "Financials",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXROLEATGRAMMYS",
+      "title": "WHO WILL HOST THE GRAMMY AWARDS",
+      "category": "Entertainment",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXBILLBOARDPEAKPMAD",
+      "title": "POUR ME A DRINK Billboard Peak",
+      "category": "Entertainment",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXDNCAUTOPSY",
+      "title": "Will the DNC release its 2024 autopsy report?",
+      "category": "Politics",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "PRESPARTYCA",
+      "title": "California presidential winner",
+      "category": "Politics",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXEARNINGSMENTIONZETA",
+      "title": "Zeta",
+      "category": "Mentions",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXCA11PRIMARY",
+      "title": "CA-11 primary",
+      "category": "Elections",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXWCBRACE",
+      "title": "World Cup Any Player to Score a Brace",
+      "category": "Sports",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXNFLWINS-JAC",
+      "title": "Pro football wins Jacksonville",
+      "category": "Sports",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "ARTICICE",
+      "title": "Arctic sea ice",
+      "category": "Climate and Weather",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXNEWDRUGS",
+      "title": "New FDA drugs",
+      "category": "Health",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXSENATEORD",
+      "title": "ord",
+      "category": "Elections",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXPRICEINCREASETRAVELERS",
+      "title": "TRAVELERS PRICE INCREASE",
+      "category": "Financials",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXSFHOMEVAL",
+      "title": "San Francisco typical home value on date",
+      "category": "Economics",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "GOVBALL",
+      "title": "Gov Ball cancellation",
+      "category": "World",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXLEAVEKRISTINCABOT",
+      "title": "will Kristin cabot leave company",
+      "category": "Companies",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXEARNINGSMENTIONSBUX",
+      "title": "Starbucks Earnings Call",
+      "category": "Mentions",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXBEZELD",
+      "title": "Will Rolex discontinue production of the steel GMT-Master II \u201cPepsi\u201d in 2026?",
+      "category": "World",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXARENASCORE",
+      "title": "AI Arena Score",
+      "category": "Science and Technology",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXBRRATECUT",
+      "title": "Number of Brazil rate cuts this year",
+      "category": "Economics",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXLINK",
+      "title": "Chainlink range",
+      "category": "Crypto",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXNVIDIARASGONQ",
+      "title": "NVIDIA Rasgon Q",
+      "category": "Social",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXLOWTOKC",
+      "title": "Low Temperature Oklahoma City",
+      "category": "Climate and Weather",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "VANRATEMC",
+      "title": "Mountain Central Freight Rates (Truckstop.com dry van rates)",
+      "category": "Transportation",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXPMA",
+      "title": "Phillip Morris KPI",
+      "category": "Companies",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "TSA",
+      "title": "TSA daily check-ins",
+      "category": "Transportation",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXWTIMINM",
+      "title": "WTI oil monthly low",
+      "category": "Commodities",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "DOSE4",
+      "title": "CDC recommend second COVID-19 booster",
+      "category": "Health",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXNEWVIDEOOUTDOORBOYS",
+      "title": "Will the outdoor boys post a video this year?",
+      "category": "Social",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXSTUDENTBAN",
+      "title": "Students banned",
+      "category": "Education",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXMVENFLMULTIGAME",
+      "title": "MVE NFL Multi Game",
+      "category": "Exotics",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    },
+    {
+      "ticker": "KXMVECBCHAMPIONSHIP",
+      "title": "MVE College Basketball Championship",
+      "category": "Exotics",
+      "fee_type": "quadratic",
+      "fee_multiplier": 1
+    }
+  ],
+  "cursor": ""
+}

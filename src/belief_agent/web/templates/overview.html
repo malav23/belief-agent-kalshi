@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% import "_chart.html" as ch %}
+{% set active = "overview" %}
+{% block title %}Belief Agent — Overview{% endblock %}
+
+{% block content %}
+<h1>Overview</h1>
+<p class="sub">Simulated portfolio. No real money and no Kalshi account — public market data only.</p>
+
+<div class="verdict {{ 'good' if card.beats_market else ('bad' if card.beats_market is false else 'none') }}">
+  <strong>{{ card.verdict() }}</strong>
+  {% if card.n %}
+    <div class="sub" style="margin:6px 0 0">
+      Brier is the headline only next to the market baseline — on its own it flatters
+      any forecaster given easy questions.
+    </div>
+  {% endif %}
+</div>
+
+<div class="tiles">
+  <div class="card tile">
+    <div class="label">Equity</div>
+    <div class="value">{{ equity|cents }}</div>
+    <div class="note">{{ cash|cents }} cash + {{ open_marks|cents }} marked</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Realized P&amp;L</div>
+    <div class="value">{{ pnl|cents }}</div>
+    <div class="note">after {{ fees|cents }} in fees</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Settled forecasts</div>
+    <div class="value">{{ card.n }}</div>
+    <div class="note">{% if card.accuracy is not none %}{{ card.accuracy|pct(0) }} directionally right{% else %}awaiting resolution{% endif %}</div>
+  </div>
+  <div class="card tile">
+    <div class="label">Markets tracked</div>
+    <div class="value">{{ counts.markets }}</div>
+    <div class="note">{{ counts.forecasts }} forecasts · {{ counts.trades }} trades</div>
+  </div>
+</div>
+
+<h2>Equity curve</h2>
+<div class="card">
+  {{ ch.render(equity_chart, "No ledger activity yet. Run `belief-agent run` to start a cycle.") }}
+</div>
+
+<h2>Open positions</h2>
+<div class="card scroll">
+  {% if positions %}
+  <table>
+    <thead><tr>
+      <th>Market</th><th>Side</th><th class="num">Contracts</th>
+      <th class="num">Entry</th><th class="num">Fees</th><th>Opened</th>
+    </tr></thead>
+    <tbody>
+      {% for p in positions %}
+      <tr>
+        <td><a href="/markets/{{ p.ticker }}">{{ p.title[:70] }}</a><br><code>{{ p.ticker }}</code></td>
+        <td><span class="pill {{ p.side }}">{{ p.side }}</span></td>
+        <td class="num">{{ p.contracts }}</td>
+        <td class="num">{{ p.avg_entry_cents }}c</td>
+        <td class="num">{{ p.fees_cents }}c</td>
+        <td class="muted">{{ p.opened_at[:16] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No open positions. The gate needs both a real edge and ensemble agreement — refusing to trade is a normal outcome.</p>
+  {% endif %}
+</div>
+
+<h2>Recent cycles</h2>
+<div class="card scroll">
+  {% if cycles %}
+  <table>
+    <thead><tr>
+      <th>Started</th><th class="num">Markets</th><th class="num">Articles</th>
+      <th class="num">Links</th><th class="num">Forecast</th><th class="num">Trades</th>
+      <th class="num">Settled</th><th>Status</th>
+    </tr></thead>
+    <tbody>
+      {% for c in cycles %}
+      <tr>
+        <td class="muted">{{ c.started_at[:16] }}</td>
+        <td class="num">{{ c.markets_synced }}</td>
+        <td class="num">{{ c.articles_ingested }}</td>
+        <td class="num">{{ c.links_created }}</td>
+        <td class="num">{{ c.markets_forecast }}</td>
+        <td class="num">{{ c.trades_opened }}</td>
+        <td class="num">{{ c.markets_settled }}</td>
+        <td>
+          {% if c.error %}<span class="pill loss">error</span>
+          {% elif c.finished_at %}<span class="pill win">complete</span>
+          {% else %}<span class="pill">incomplete</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No cycles yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
